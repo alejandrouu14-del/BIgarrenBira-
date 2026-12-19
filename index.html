@@ -1977,7 +1977,19 @@ kostuakMarraztu();
     }
   });
 
+  /* Atal bakoitza orri errealean irekitzen da (URL#atala), ez blob-kopia batean:
+     Firebase-k (saio-hasiera, Google) http/https orri errealetan bakarrik funtzionatzen du. */
   function ireki(id) {
+    try {
+      var w0 = window.open(ORI + '#' + id, '_blank');
+      if (!w0) return false;
+      try { w0.opener = null; } catch (e) { /* ezer */ }
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+  function irekiKlona(id) {
     try {
       var klon = document.documentElement.cloneNode(true);
       klon.setAttribute('data-ikuspegia', id);
@@ -2061,7 +2073,7 @@ kostuakMarraztu();
     }
     /* Atal-fitxetan, hasierarako estekak jatorrizko orrira eramaten du. */
     var h = e.target.closest ? e.target.closest('a[href="#hasiera"]') : null;
-    if (h && window.__ORI) { e.preventDefault(); location.href = window.__ORI; }
+    if (h && (IKUSPEGIA || document.documentElement.hasAttribute('data-ikuspegia'))) { e.preventDefault(); location.href = ORI; }
   });
 })();
 </script>
@@ -2178,6 +2190,9 @@ kostuakMarraztu();
     'auth/popup-blocked': 'Nabigatzaileak Google leihoa blokeatu du. Baimendu leiho gainerakoiak.',
     'auth/account-exists-with-different-credential': 'Posta horrekin kontu bat badago jada pasahitzarekin. Sartu pasahitzarekin.',
     'bb/domeinua': 'Google kontu hori ez da ikastetxekoa. Erabili ikastetxeko kontua.',
+    'auth/unauthorized-domain': 'Domeinu hau ez dago baimenduta Firebase-n (Authentication > Settings > Authorized domains).',
+    'auth/operation-not-allowed': 'Sarbide-modu hau ez dago aktibatuta Firebase-n.',
+    'auth/operation-not-supported-in-this-environment': 'Nabigatzaile edo orri honetan ezin da Google-rekin sartu. Ireki webgunea bere helbide arruntean.',
     'permission-denied': 'Ez daukazu baimenik ekintza hori egiteko.'
   };
   function errorea(e) { return (e && ERROREAK[e.code]) || 'Zerbait ez da ondo atera. Saiatu berriro.'; }
